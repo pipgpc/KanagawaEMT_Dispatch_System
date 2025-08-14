@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <title>神奈川醫護局出車記錄系統</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f4;
+        }
+        h1 {
+            text-align: center;
+        }
+        form {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            max-width: 500px;
+            margin: auto;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+        }
+        select, input {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+        }
+        button {
+            margin-top: 15px;
+            padding: 10px;
+            width: 100%;
+            background: #28a745;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #218838;
+        }
+        table {
+            margin-top: 20px;
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <h1>神奈川醫護局出車記錄系統</h1>
+    <form id="dispatchForm">
+        <label>案類：</label>
+        <select id="caseType">
+            <option>緊急救護</option>
+            <option>其他</option>
+        </select>
+
+        <label>案別：</label>
+        <select id="caseSubType">
+            <option>急病</option>
+            <option>創傷</option>
+            <option>路倒</option>
+            <option>車禍</option>
+            <option>溺水</option>
+            <option>燒燙傷</option>
+            <option>其他</option>
+        </select>
+
+        <label>派遣車輛：</label>
+        <select id="vehicle">
+            <option>港南91</option>
+            <option>港南92</option>
+            <option>港南93</option>
+            <option>港南94</option>
+        </select>
+
+        <label>救護人員1：</label>
+        <input type="text" id="person1" placeholder="輸入人員姓名">
+
+        <label>救護人員2：</label>
+        <input type="text" id="person2" placeholder="輸入人員姓名">
+
+        <label>派遣狀態：</label>
+        <select id="status">
+            <option>已送至醫院治療</option>
+            <option>已返隊</option>
+        </select>
+
+        <label>派遣時間：</label>
+        <input type="text" id="dispatchTime" readonly>
+
+        <button type="submit">送出紀錄</button>
+    </form>
+
+    <h2>出車紀錄後台</h2>
+    <table id="recordsTable">
+        <thead>
+            <tr>
+                <th>案類</th>
+                <th>案別</th>
+                <th>派遣車輛</th>
+                <th>救護人員1</th>
+                <th>救護人員2</th>
+                <th>派遣狀態</th>
+                <th>派遣時間</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <script>
+        const form = document.getElementById('dispatchForm');
+        const tableBody = document.querySelector('#recordsTable tbody');
+        const dispatchTimeInput = document.getElementById('dispatchTime');
+
+        function updateTime() {
+            const now = new Date();
+            dispatchTimeInput.value = now.toLocaleString();
+        }
+
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        form.addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            const caseType = document.getElementById('caseType').value;
+            const caseSubType = document.getElementById('caseSubType').value;
+            const vehicle = document.getElementById('vehicle').value;
+            const person1 = document.getElementById('person1').value;
+            const person2 = document.getElementById('person2').value;
+            const status = document.getElementById('status').value;
+            const dispatchTime = dispatchTimeInput.value;
+
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${caseType}</td>
+                <td>${caseSubType}</td>
+                <td>${vehicle}</td>
+                <td>${person1}</td>
+                <td>${person2}</td>
+                <td>${status}</td>
+                <td>${dispatchTime}</td>
+            `;
+            tableBody.appendChild(row);
+
+            // 預留 Discord Webhook 發送功能
+            // fetch('YOUR_DISCORD_WEBHOOK_URL', {
+            //     method: 'POST',
+            //     headers: { 'Content-Type': 'application/json' },
+            //     body: JSON.stringify({ content: `出車紀錄：${caseType}, ${caseSubType}, ${vehicle}, ${person1}, ${person2}, ${status}, ${dispatchTime}` })
+            // });
+
+            form.reset();
+            updateTime();
+        });
+    </script>
+</body>
+</html>
